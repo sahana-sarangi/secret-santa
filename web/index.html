@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secret Santa</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame">
+  <div id="garland" class="garland" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="top">
+      <div class="brand">Secret Santa</div>
+      <nav class="tabs" id="tabs" style="display: none">
+        <button type="button" class="tab" data-tab="group">Group</button>
+        <button type="button" class="tab" data-tab="wishlist">Wishlist</button>
+        <button type="button" class="tab" data-tab="prefs">Preferences</button>
+        <button type="button" class="tab" data-tab="match">My Match</button>
+      </nav>
+      <div class="who" id="who" style="display: none">
+        <span class="who-label">Logged in as</span> <b id="me-name"></b>
+        <a href="#" id="sign-out">Sign out</a>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div>
+        <div class="eyebrow">2026 Gift Exchange</div>
+        <h1 id="title">Join the exchange</h1>
+        <p class="sub" id="subtitle">Enter your name to join or sign back in.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img class="art-candy" src="img/candy.png" alt="">
+        <img class="art-tree" src="img/tree.png" alt="">
+        <img class="art-gift" src="img/gift.png" alt="">
+      </div>
+    </div>
+
+
+    <div id="message" class="message" style="display: none"></div>
+
+    <!-- Join screen -->
+    <section id="join-screen" class="join">
+      <div class="card join-card">
+        <h2>Howdy!</h2>
+        <p class="meta">Just type in your name.</p>
+        <form id="join-form">
+          
+          <div class="formrow">
+            <input id="join-name" type="text" autocomplete="off" placeholder="Sahana">
+            <button type="submit" class="btn">Join</button>
+          </div>
+        </form>
+        <p class="note">Already joined? Type the same name to sign back in.</p>
+      </div>
+    </section>
+
+    <!-- Group tab -->
+    <section id="tab-group" class="panel">
+      <div class="grid">
+        <div class="card">
+          <div class="head">
+            <h2>Participants</h2>
+            <span class="badge" id="people-count"></span>
+          </div>
+
+          
+          <p class="note" id="group-locked">The exchange is locked once names are drawn. Reset the draw to let more people join.</p>
+
+          <div id="people-list" class="people-grid"></div>
+          <button type="button" id="leave-button" class="link-button push-down">Leave the exchange</button>
+        </div>
+        <aside class="side-panel">
+          <h2>Name draw</h2>
+          <div class="whitebox"><span class="num">2+</span><div><b>Start with two</b><span>At least two people need to join.</span></div></div>
+          <div class="tip"><b>Conditions</b><span>Nobody draws themself, preferences are honored when possible</span></div>
+          <div class="draw-box">
+            <b id="bar-title"></b>
+            <span id="bar-text"></span>
+            <button type="button" id="draw-button" class="btn btn-full">Draw names</button>
+            <button type="button" id="reset-button" class="btn btn-light btn-full">Reset the draw</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Wishlist tab -->
+    <section id="tab-wishlist" class="panel">
+      <div class="grid single">
+        <div class="card">
+          <div class="head"><h2>Ideas for your Secret Santa</h2><span class="badge" id="wish-count"></span></div>
+          <form id="wish-form">
+            <label for="wish-item">Add an idea</label>
+            <div class="formrow">
+              <input id="wish-item" type="text" autocomplete="off" placeholder="trader joe's holiday tote bag">
+              <button type="submit" class="btn">Add</button>
+            </div>
+          </form>
+          <div id="wish-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preferences tab -->
+    <section id="tab-prefs" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Who would you like to give to?</h2>
+          <p class="meta">Optional. The draw tries to honor these, but can't promise all of them.</p>
+          <p class="note" id="prefs-locked">Names are drawn, so preferences are locked. Reset the draw to change them.</p>
+          <form id="pref-form">
+            <label>Add a preference</label>
+            <div class="formrow">
+              <div class="seg" id="pref-kind">
+                <button type="button" class="on" data-kind="prefer">I'd like to give to</button>
+                <button type="button" data-kind="avoid">I'd rather not</button>
+              </div>
+              <select id="pref-receiver" aria-label="Person"></select>
+              <button type="submit" class="btn">Add</button>
+            </div>
+          </form>
+          <label>Your preferences</label>
+          <div id="pref-list"></div>
+        </div>
+        <aside class="side-panel">
+          <h2>How preferences work</h2>
+          <p class="meta">treated as wishes</p>
+          <div class="whitebox"><div><b>Kept between you and the draw</b><span>You can only view your own preferences</span></div></div>
+          <div class="tip"><b>One wish per person</b><span>A new preference about someone replaces an old one</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- My Match tab -->
+    <section id="tab-match" class="panel">
+      <div class="grid single">
+        <div class="card">
+          <div id="match-content"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

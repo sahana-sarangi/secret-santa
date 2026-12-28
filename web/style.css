@@ -1,0 +1,775 @@
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Regular.otf"); font-weight: 400; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Medium.otf"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-SemiBold.otf"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-Bold.otf"); font-weight: 700; }
+
+:root {
+  --ink: #141414;
+  --muted: #6b6b6b;
+  --line: #e3e3e0;
+  --line-soft: #ececea;
+  --field: #dcdcd8;
+  --green: #2f5a40;
+  --sage: #eaf2eb;
+  --sage-soft: #f4f7f3;
+  --beige: #f5f4f0;
+  --red-soft: #f6ebe8;
+
+  /* Vertical spacing grows with the height of the window, within limits. */
+  --space-xs: clamp(6px, 1.1vh, 12px);
+  --space-s: clamp(10px, 1.8vh, 18px);
+  --space-m: clamp(16px, 2.8vh, 30px);
+  --space-l: clamp(22px, 4vh, 46px);
+  --space-xl: clamp(44px, 6.5vh, 80px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- festive garland */
+
+/* app.js scatters small trees, peppermints, and presents along the edges of the window. */
+.garland {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.garland img {
+  position: absolute;
+  width: auto;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.08));
+}
+
+/* ---------------------------------------------------------------- page layout */
+
+/* The page fills the window: the header and title at the top, then the current tab, which
+   stretches down to the bottom margin. */
+.page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1240px;
+  height: 100vh;
+  min-height: 600px; /* on very short windows, the page scrolls instead of squashing */
+  margin: 0 auto;
+  padding: var(--space-xl) 80px var(--space-xl);
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+.brand img {
+  height: 30px;
+}
+
+.who {
+  margin-left: auto;
+  background: var(--beige);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #555;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.who b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.who a {
+  color: var(--green);
+  font-weight: 500;
+  margin-left: 10px;
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: var(--space-m);
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+h1 {
+  font-size: clamp(34px, 5.2vh, 50px);
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  margin-top: var(--space-xs);
+  line-height: 1.1;
+}
+
+.sub {
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: var(--space-xs);
+}
+
+.hero-art {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.art-tree {
+  height: clamp(56px, 9vh, 90px);
+}
+
+.art-candy {
+  height: clamp(34px, 5vh, 50px);
+  transform: rotate(-12deg);
+  margin-bottom: 2px;
+}
+
+.art-gift {
+  height: clamp(38px, 5.6vh, 56px);
+}
+
+/* ---------------------------------------------------------------- tabs (in the header) */
+
+.tabs {
+  display: flex;
+  gap: 32px;
+  margin-top: 4px;
+}
+
+.tab {
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.on {
+  color: var(--green);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--green);
+}
+
+/* ---------------------------------------------------------------- tab contents */
+
+/* app.js shows one of these at a time (display: flex). They grow to fill the page. */
+.panel,
+.join {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  margin-top: var(--space-l);
+  min-height: 0;
+}
+
+.grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: minmax(0, 1fr); /* the cards fill the page but never push it taller */
+  gap: 28px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.grid.single {
+  grid-template-columns: 1fr;
+}
+
+.card,
+.side-panel {
+  border-radius: 16px;
+  padding: var(--space-l) 36px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto; /* only if a card has more than fits */
+}
+
+.card {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.side-panel {
+  background: var(--beige);
+}
+
+/* Pushes an element to the bottom of its card. */
+.push-down {
+  margin-top: auto !important;
+}
+
+.join {
+  align-items: center;
+  justify-content: center;
+}
+
+.join-card {
+  width: 100%;
+  max-width: 640px;
+  margin-bottom: 8vh; /* sit a little above the middle */
+}
+
+h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: var(--space-m);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: var(--space-xs);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--sage);
+  border-radius: 6px;
+  padding: 4px 10px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.tip {
+  margin-top: var(--space-m);
+}
+
+.tip b,
+.whitebox b {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.tip span,
+.whitebox span {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.whitebox {
+  background: #fff;
+  border-radius: 12px;
+  padding: var(--space-s) 18px;
+  margin-top: var(--space-m);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.num {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--green) !important;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px !important;
+  flex-shrink: 0;
+}
+
+.note {
+  background: var(--beige);
+  border-radius: 10px;
+  padding: var(--space-s) 16px;
+  color: var(--muted);
+  margin-top: var(--space-m);
+  font-size: 14.5px;
+}
+
+.side-panel .tip {
+  margin-bottom: var(--space-m);
+}
+
+.draw-box {
+  margin-top: auto;
+  padding-top: var(--space-m);
+  border-top: 1px solid #e4e2db;
+}
+
+.draw-box b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.draw-box span {
+  display: block;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* ---------------------------------------------------------------- forms */
+
+label {
+  display: block;
+  font-size: 14px;
+  color: #444;
+  margin: var(--space-m) 0 var(--space-xs);
+  font-weight: 500;
+}
+
+.formrow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.formrow > input {
+  flex: 1;
+  min-width: 180px;
+}
+
+input,
+select {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  border: 1px solid var(--field);
+  border-radius: 10px;
+  padding: 13px 16px;
+  background: #fff;
+  width: 100%;
+  outline: none;
+}
+
+select {
+  width: auto;
+  min-width: 170px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--sage);
+}
+
+input::placeholder {
+  color: #9a9a96;
+}
+
+.btn {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  background: #0e0e0e;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 28px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #2a2a2a;
+}
+
+.btn:disabled {
+  background: #e2e2df;
+  color: #8a8a86;
+  cursor: default;
+}
+
+.btn-light {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--field);
+}
+
+.btn-light:hover {
+  background: #fafaf8;
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: var(--space-s);
+}
+
+.link-button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  margin-top: var(--space-m);
+  align-self: flex-start;
+}
+
+.link-button:hover {
+  color: #8a3b2c;
+}
+
+.seg {
+  display: flex;
+  border: 1px solid var(--field);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg button {
+  font: inherit;
+  font-size: 15px;
+  background: #fff;
+  color: #555;
+  border: none;
+  padding: 13px 18px;
+  cursor: pointer;
+}
+
+.seg button.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- lists */
+
+/* People in two columns. The list takes the card's spare height and scrolls inside the card
+   if the group gets big. */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-auto-rows: max-content;
+  gap: var(--space-s);
+  overflow-y: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+  padding: 2px;
+  margin-top: var(--space-m);
+}
+
+.people-grid .person {
+  margin-top: 0;
+  min-width: 0;
+}
+
+.people-grid .person > div {
+  min-width: 0;
+}
+
+.person,
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: var(--space-s) 18px;
+  margin-top: var(--space-s);
+}
+
+.person.me {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+
+.person b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.person small {
+  display: block;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.item {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.item .l {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+
+.tag.prefer {
+  background: var(--sage);
+  color: var(--green);
+}
+
+.tag.avoid {
+  background: var(--red-soft);
+  color: #8a3b2c;
+}
+
+.row-link {
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.row-link:hover {
+  color: var(--ink);
+}
+
+/* The wishlist, preference list, and match fill the rest of their card, and scroll inside it
+   if they get long. */
+#wish-list,
+#pref-list,
+#match-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0 2px 2px;
+}
+
+.item,
+.person {
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- empty states and the reveal */
+
+.empty,
+.reveal {
+  background: var(--sage-soft);
+  border-radius: 14px;
+  padding: var(--space-l) 28px;
+  text-align: center;
+  margin-top: var(--space-m);
+  flex-shrink: 0;
+  min-height: min-content;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty img {
+  height: clamp(48px, 7vh, 72px);
+}
+
+.empty b {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: var(--space-s);
+}
+
+.empty p {
+  color: var(--muted);
+  margin: var(--space-xs) 0 var(--space-m);
+}
+
+.reveal .big {
+  font-size: clamp(36px, 5.6vh, 54px);
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  margin: var(--space-xs) 0;
+}
+
+.reveal .item {
+  background: #fff;
+  border-color: #fff;
+  text-align: left;
+  width: 100%;
+  max-width: 620px;
+}
+
+/* ---------------------------------------------------------------- messages */
+
+.message {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: min(620px, calc(100% - 40px));
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: var(--sage);
+  color: var(--green);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.message.error {
+  background: var(--red-soft);
+  color: #8a3b2c;
+}
+
+#join-form {
+  margin-top: var(--space-m);
+}
+
+/* ---------------------------------------------------------------- smaller screens */
+
+@media (max-width: 1100px) {
+  .page {
+    padding-left: 44px;
+    padding-right: 44px;
+  }
+
+  .top {
+    gap: 28px;
+  }
+
+  .tabs {
+    gap: 22px;
+  }
+}
+
+/* Narrow screens (phones): a simple column that scrolls normally. */
+@media (max-width: 860px) {
+  .page {
+    padding: 48px 20px 44px;
+    height: auto;
+    min-height: 0;
+  }
+
+  .top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .card,
+  .side-panel {
+    overflow-y: visible;
+  }
+
+  .hero-art {
+    display: none;
+  }
+
+  .card,
+  .side-panel {
+    padding: 24px 20px;
+  }
+
+  .people-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .who-label {
+    display: none;
+  }
+
+  .who a {
+    margin-left: 6px;
+  }
+
+  .join-card {
+    margin-bottom: 0;
+  }
+}
+
+/* On My Match the reveal is the whole card, so it needs no space above it. */
+#match-content > .reveal,
+#match-content > .empty {
+  margin-top: 0;
+}
